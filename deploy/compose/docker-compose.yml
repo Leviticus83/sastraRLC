@@ -6,7 +6,7 @@
 # Services: the app, Postgres with pgvector, a one-shot migrate step, a
 # scheduler that calls the cron tick every minute, and (optional profile)
 # MinIO for file storage when you have no S3-compatible bucket elsewhere.
-# The app image is published at ghcr.io/sastra-cloud/sastra; pin a version tag.
+# RLC fork: the app image is published at ghcr.io/leviticus83/sastra (upstream: ghcr.io/sastra-cloud/sastra); pin a version tag.
 
 x-app-env: &app-env
   env_file: .env
@@ -34,7 +34,7 @@ services:
   # Applies migrations and the baseline workspace bootstrap, then exits.
   # Runs before the app so the app container can start without MIGRATE_ON_START.
   migrate:
-    image: ghcr.io/sastra-cloud/sastra:${SASTRA_TAG:-0.8.0}
+    image: ghcr.io/leviticus83/sastra:${SASTRA_TAG:-0.8.0-rlc.1}
     <<: *app-env
     command: ["sh", "-c", "node scripts/migrate.mjs && node scripts/bootstrap-workspace.mjs"]
     depends_on:
@@ -43,7 +43,7 @@ services:
     restart: "no"
 
   app:
-    image: ghcr.io/sastra-cloud/sastra:${SASTRA_TAG:-0.8.0}
+    image: ghcr.io/leviticus83/sastra:${SASTRA_TAG:-0.8.0-rlc.1}
     <<: *app-env
     restart: unless-stopped
     environment:
