@@ -101,6 +101,8 @@ jobs:
       # `release: published` trigger on the audit workflow does not fire from
       # here. A workflow_dispatch is the documented exception.
       - name: Audit the new tag and publish security-status.json
+        # RLC fork: the security-status feed belongs to upstream; skip it in forks.
+        if: github.repository == 'Sastra-Cloud/sastra'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh workflow run security-monitor.yml --ref main
