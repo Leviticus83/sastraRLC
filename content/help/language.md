@@ -24,8 +24,11 @@ The sign-in screen has the same button in its top-right corner.
   language.
 - Your work stays as it was written: project titles, task names, comments, chat
   messages, and documents are never translated.
-- Some less-used areas (for example Budget, Print, and parts of Settings) may
-  still show English text. They are translated step by step.
+- Some less-used areas (for example Print, Wiki, and Lectio) may still show
+  English text. They are translated step by step.
+- A sentence is translated as a whole or not at all. If a sentence has no
+  Lithuanian version yet, it stays fully in English instead of mixing words
+  from both languages.
 - Help guides and the assistant's answers stay in English.
 
 ## Good to know
