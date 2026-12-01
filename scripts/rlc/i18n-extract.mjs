@@ -73,6 +73,10 @@ const variantsOf = (e) => {
   }
   return null;
 };
+const isMarkup = (e) =>
+  /^JSX(Element|Fragment)$/.test(e.type) || e.type === "NullLiteral" ||
+  (e.type === "ConditionalExpression" && isMarkup(e.consequent) && isMarkup(e.alternate)) ||
+  (e.type === "LogicalExpression" && isMarkup(e.right));
 function addSentence(node, f) {
   const kids = node.children.filter((c) => !(c.type === "JSXText" && !c.value.trim() && /\n/.test(c.value)));
   if (kids.length < 2) return;
@@ -83,6 +87,8 @@ function addSentence(node, f) {
   let i = 0;
   for (const c of kids) {
     if (c.type === "JSXText") { outs = outs.map((o) => o + c.value); continue; }
+    // Piktograma ar kita žyma (`{busy ? <Spinner /> : <Icon />}`) — DOM'e ne teksto mazgas.
+    if (isMarkup(c.expression)) continue;
     const v = variantsOf(c.expression);
     if (v) outs = outs.flatMap((o) => v.map((x) => o + x));
     else { const ph = `{${i++}}`; outs = outs.map((o) => o + ph); }
