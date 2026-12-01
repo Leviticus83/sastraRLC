@@ -1573,7 +1573,9 @@
     "@/components/ui/sonner",
     "@/components/pwa/service-worker-register",
     "@/components/pwa/pwa-provider",
-    "@/lib/pwa/apple-startup-images"
+    "@/lib/pwa/apple-startup-images",
+    "@/components/rlc-i18n/language-layer",
+    "@/lib/rlc-i18n/head"
   ],
   "app/manifest.ts": [
     "next"
@@ -1809,6 +1811,7 @@
     "@/lib/ops/source-url",
     "@/lib/ops/version",
     "@/components/theme-toggle",
+    "@/components/rlc-i18n/language-toggle",
     "@/components/ui/card"
   ],
   "components/auth/bootstrap-admin-form.tsx": [
@@ -3837,6 +3840,18 @@
     "@/components/rights/agreement-chat-sheet",
     "@/lib/agreement-chat/actions"
   ],
+  "components/rlc-i18n/language-layer.tsx": [
+    "react",
+    "next/navigation",
+    "@/lib/rlc-i18n/lt.json",
+    "@/lib/rlc-i18n/core",
+    "@/lib/rlc-i18n/head"
+  ],
+  "components/rlc-i18n/language-toggle.tsx": [
+    "react",
+    "@/components/ui/button",
+    "@/lib/rlc-i18n/core"
+  ],
   "components/route-scroll-manager.test.tsx": [
     "vitest",
     "./route-scroll-manager"
@@ -4938,6 +4953,7 @@
     "@/components/app-nav",
     "@/components/brand",
     "@/components/theme-toggle",
+    "@/components/rlc-i18n/language-toggle",
     "@/components/notifications/notification-bell",
     "@/components/auth/sign-out-button",
     "@/components/time/timer-widget",
@@ -10137,6 +10153,14 @@
     "@/lib/db",
     "@/lib/db/schema"
   ],
+  "lib/rlc-i18n/core.test.ts": [
+    "vitest",
+    "./core"
+  ],
+  "lib/rlc-i18n/core.ts": [],
+  "lib/rlc-i18n/head.ts": [
+    "@/lib/rlc-i18n/core"
+  ],
   "lib/schedule/actions.ts": [
     "next/cache",
     "drizzle-orm",
@@ -10883,14 +10907,6 @@
     "../lib/assistant/prompt",
     "./eval/assistant-cases"
   ],
-  "scripts/eval-jev-email-tasks.ts": [
-    "node:fs",
-    "node:os",
-    "node:path",
-    "@typesafe-ai/sdk",
-    "postgres",
-    "../lib/email/task-suggestions-jev"
-  ],
   "scripts/eval-print-extraction.ts": [
     "node:fs",
     "node:path",
@@ -10922,6 +10938,11 @@
   ],
   "scripts/r2-cors.mjs": [
     "@aws-sdk/client-s3"
+  ],
+  "scripts/rlc/i18n-extract.mjs": [
+    "node:fs",
+    "node:path",
+    "node:module"
   ],
   "scripts/seed-ligonier-podcast.ts": [
     "drizzle-orm",

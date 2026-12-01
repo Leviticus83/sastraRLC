@@ -5,6 +5,7 @@ import { SourceLink } from "@/components/source-link";
 import { cleanVersion, sourceUrlFor } from "@/lib/ops/source-url";
 import { runningVersion } from "@/lib/ops/version";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LanguageToggle } from "@/components/rlc-i18n/language-toggle";
 import {
   Card,
   CardContent,
@@ -26,6 +27,7 @@ export function AuthCardShell({
   return (
     <div className="flex min-h-svh flex-col items-center justify-center px-4 py-12">
       <div className="absolute right-4 top-4">
+        <LanguageToggle />
         <ThemeToggle />
       </div>
       <div className="mb-6 text-center">

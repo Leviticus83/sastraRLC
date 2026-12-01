@@ -1336,6 +1336,14 @@
 
 - RightsPanel
 
+## `components/rlc-i18n/language-layer.tsx`
+
+- LanguageLayer
+
+## `components/rlc-i18n/language-toggle.tsx`
+
+- LanguageToggle
+
 ## `components/route-scroll-manager.tsx`
 
 - RouteScrollManager, shouldResetScrollAfterNavigation
@@ -3927,6 +3935,14 @@
 ## `lib/rights/task-reconciliation.ts`
 
 - matchingSatisfiedRightsTask, reconcileSatisfiedRightsTasks
+
+## `lib/rlc-i18n/core.ts`
+
+- Dictionary, LANG_COOKIE, Translator, UiLang, makeTranslator, parseLang
+
+## `lib/rlc-i18n/head.ts`
+
+- PENDING_CLASS, languageHeadScript, languageHeadStyle
 
 ## `lib/schedule/actions.ts`
 

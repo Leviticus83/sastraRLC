@@ -22,6 +22,7 @@ import {
 import { AppNav } from "@/components/app-nav";
 import { Brand } from "@/components/brand";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { LanguageToggle } from "@/components/rlc-i18n/language-toggle";
 import { NotificationBell } from "@/components/notifications/notification-bell";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { TimerWidget } from "@/components/time/timer-widget";
@@ -126,6 +127,7 @@ export function Topbar({
           <NotificationBell />
           <PinnedTasksToggle />
           <TimerWidget />
+          <LanguageToggle />
           <ThemeToggle />
           <Sheet open={accountOpen} onOpenChange={setAccountOpen}>
             <SheetTrigger

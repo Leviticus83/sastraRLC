@@ -7,21 +7,23 @@ import { Toaster } from "@/components/ui/sonner";
 import { ServiceWorkerRegister } from "@/components/pwa/service-worker-register";
 import { PwaProvider } from "@/components/pwa/pwa-provider";
 import { appleStartupImages } from "@/lib/pwa/apple-startup-images";
+import { LanguageLayer } from "@/components/rlc-i18n/language-layer";
+import { languageHeadScript, languageHeadStyle } from "@/lib/rlc-i18n/head";
 
 const geistSans = Geist({
   variable: "--font-sans",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"], // RLC fork: Lithuanian letters
 });
 
 const geistMono = Geist_Mono({
   variable: "--font-mono",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"], // RLC fork: Lithuanian letters
 });
 
 // Distinctive editorial display face for headings (publishing-house feel).
 const fraunces = Fraunces({
   variable: "--font-heading",
-  subsets: ["latin"],
+  subsets: ["latin", "latin-ext"], // RLC fork: Lithuanian letters
 });
 
 export const metadata: Metadata = {
@@ -68,6 +70,11 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${fraunces.variable} h-full antialiased`}
     >
+      {/* RLC fork: Lithuanian interface — hide the page until the first translation pass. */}
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: languageHeadStyle }} />
+        <script dangerouslySetInnerHTML={{ __html: languageHeadScript }} />
+      </head>
       <body className="flex min-h-full flex-col bg-background text-foreground">
         <ThemeProvider
           attribute="class"
@@ -78,6 +85,7 @@ export default function RootLayout({
           <PwaProvider>{children}</PwaProvider>
           <AppDialogs />
           <Toaster richColors position="top-right" />
+          <LanguageLayer />
           <ServiceWorkerRegister />
         </ThemeProvider>
       </body>
