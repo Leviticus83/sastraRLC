@@ -13,7 +13,13 @@ export type Dictionary = {
   tmpl: Array<[string, string]>;
 };
 
-export type Translator = (s: string) => string;
+/**
+ * `fragment`: the text is one piece of a longer sentence (other text sits next to
+ * it in the same element). Then the other-first-letter-case fallback is off, so a
+ * lone lowercase word like "email" inside "3 email threads" is not turned into
+ * the "Email" label translation.
+ */
+export type Translator = (s: string, fragment?: boolean) => string;
 
 const escRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const norm = (s: string) => s.replace(/[\s ]+/g, " ").trim();
@@ -59,6 +65,8 @@ export function makeTranslator(dict: Dictionary): Translator {
   }
 
   const cache = new Map<string, string>();
+  const fragCache = new Map<string, string>();
+  let caseVariant = true;
 
   function viaTemplates(t: string, depth: number): string | null {
     let best: { x: Tmpl; m: RegExpExecArray } | null = null;
@@ -89,7 +97,7 @@ export function makeTranslator(dict: Dictionary): Translator {
     const trail = m[3];
     if (!t || !/\p{L}/u.test(t)) return s;
     let r = exact.get(t) ?? null;
-    if (r == null) {
+    if (r == null && caseVariant) {
       // Other first-letter case ("save draft" ↔ "Save draft").
       const f = t[0];
       const alt = f === f.toLowerCase() ? f.toUpperCase() + t.slice(1) : f.toLowerCase() + t.slice(1);
@@ -124,13 +132,19 @@ export function makeTranslator(dict: Dictionary): Translator {
     return lead + r + trail;
   }
 
-  return function translate(s: string): string {
+  return function translate(s: string, fragment = false): string {
     if (typeof s !== "string" || !s) return s;
-    let r = cache.get(s);
+    const c = fragment ? fragCache : cache;
+    let r = c.get(s);
     if (r === undefined) {
-      r = core(s);
-      if (cache.size > 20000) cache.clear();
-      cache.set(s, r);
+      caseVariant = !fragment;
+      try {
+        r = core(s);
+      } finally {
+        caseVariant = true;
+      }
+      if (c.size > 20000) c.clear();
+      c.set(s, r);
     }
     return r;
   };

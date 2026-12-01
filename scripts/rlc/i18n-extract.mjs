@@ -57,9 +57,49 @@ const strOf = (n, f) => {
 };
 const calleeName = (c) => (c.type === "Identifier" ? c.name : c.type === "MemberExpression" && !c.computed ? `${calleeName(c.object)}.${c.property.name}` : "");
 
+// Sakinys, kurį JSX suskaido į kelis teksto mazgus: `{n} email {n === 1 ? "thread needs" : "threads need"} review`.
+// Kalbos sluoksnis tokį sakinį verčia tik kaip visumą, todėl žodyne reikia viso sakinio šablono:
+// "{0} email thread needs review", "{0} email threads need review". Tekstiniai ?: ir && išskleidžiami į variantus.
+const variantsOf = (e) => {
+  if (e.type === "StringLiteral") return [e.value];
+  if (e.type === "TemplateLiteral" && !e.expressions.length) return [e.quasis.map((q) => q.value.cooked).join("")];
+  if (e.type === "ConditionalExpression") {
+    const a = variantsOf(e.consequent), b = variantsOf(e.alternate);
+    return a && b ? [...a, ...b] : null;
+  }
+  if (e.type === "LogicalExpression" && e.operator === "&&") {
+    const a = variantsOf(e.right);
+    return a ? [...a, ""] : null;
+  }
+  return null;
+};
+function addSentence(node, f) {
+  const kids = node.children.filter((c) => !(c.type === "JSXText" && !c.value.trim() && /\n/.test(c.value)));
+  if (kids.length < 2) return;
+  // Tik tekstas ir išraiškos (be vidinių žymų) — būtent tokius sluoksnis sujungia.
+  if (!kids.every((c) => c.type === "JSXText" || (c.type === "JSXExpressionContainer" && c.expression.type !== "JSXEmptyExpression"))) return;
+  if (kids.some((c) => c.type === "JSXExpressionContainer" && /JSX(Element|Fragment)/.test(c.expression.type))) return;
+  let outs = [""];
+  let i = 0;
+  for (const c of kids) {
+    if (c.type === "JSXText") { outs = outs.map((o) => o + c.value); continue; }
+    const v = variantsOf(c.expression);
+    if (v) outs = outs.flatMap((o) => v.map((x) => o + x));
+    else { const ph = `{${i++}}`; outs = outs.map((o) => o + ph); }
+    if (outs.length > 16) return;
+  }
+  for (let s of outs) {
+    s = norm(s);
+    if (!/[A-Za-z]{2,}/.test(s.replace(/\{\d+\}/g, "")) || s.replace(/\{\d+\}/g, "").trim().length < 3) continue;
+    if (/\{\d+\}/.test(s)) add(tmpl, s, f); else addStr(s, f);
+  }
+}
+
 function visit(node, f, parent) {
   if (!node || typeof node.type !== "string") return;
   switch (node.type) {
+    case "JSXElement":
+    case "JSXFragment": addSentence(node, f); break;
     case "JSXText": addStr(node.value, f); break;
     case "JSXExpressionContainer":
       if (parent?.type === "JSXElement" || parent?.type === "JSXFragment") strOf(node.expression, f);

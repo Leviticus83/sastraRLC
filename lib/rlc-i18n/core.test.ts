@@ -18,6 +18,9 @@ describe("rlc-i18n translator", () => {
     expect(tr("  Save draft ")).toBe("  Išsaugoti juodraštį ");
     expect(tr("save draft")).toBe("išsaugoti juodraštį");
     expect(tr("Due date:")).toBe("Terminas:");
+    // A piece of a longer sentence gets no case variant ("tasks" ≠ the "Tasks" label).
+    expect(tr("tasks", true)).toBe("tasks");
+    expect(tr("Tasks", true)).toBe("Užduotys");
   });
 
   it("fills templates and translates the captured parts", () => {
